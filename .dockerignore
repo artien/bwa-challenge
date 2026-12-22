@@ -1,0 +1,17 @@
+.git
+.env
+.env.*
+!.env.example
+.vercel
+node_modules
+vendor
+public/build
+public/hot
+tests
+docs
+bootstrap/cache/*.php
+database/*.sqlite
+storage/logs/*
+storage/framework/views/*.php
+storage/framework/sessions/*
+storage/framework/cache/data/*

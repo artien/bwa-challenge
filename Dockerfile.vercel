@@ -1,0 +1,42 @@
+# Vercel membangun image ini secara otomatis karena namanya Dockerfile.vercel.
+
+FROM node:22-alpine AS assets
+WORKDIR /app
+COPY package.json package-lock.json .npmrc ./
+RUN npm ci
+COPY vite.config.js ./
+COPY resources ./resources
+RUN npm run build
+
+FROM composer:2 AS vendor
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist --no-interaction --ignore-platform-reqs
+COPY . .
+RUN composer dump-autoload --no-dev --optimize --no-scripts
+
+# FrankenPHP (server web + PHP dalam satu proses), sudah termasuk ekstensi PostgreSQL.
+FROM serversideup/php:8.4-frankenphp
+USER root
+WORKDIR /app
+COPY --from=vendor /app /app
+COPY --from=assets /app/public/build /app/public/build
+COPY docker/Caddyfile /etc/caddy/Caddyfile
+
+# Hanya /tmp yang dianggap bisa ditulis saat aplikasi berjalan.
+ENV APP_ENV=production \
+    APP_DEBUG=false \
+    PHP_OPCACHE_ENABLE=1 \
+    APP_CONFIG_CACHE=/tmp/config.php \
+    LOG_CHANNEL=stderr \
+    XDG_CONFIG_HOME=/tmp/caddy \
+    XDG_DATA_HOME=/tmp/caddy \
+    PORT=80
+
+RUN php artisan package:discover \
+    && php artisan route:cache \
+    && php artisan view:cache \
+    && chmod +x docker/start.sh
+
+ENTRYPOINT []
+CMD ["/app/docker/start.sh"]
