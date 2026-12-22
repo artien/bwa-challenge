@@ -7,6 +7,7 @@
             <p class="mt-1 flex items-center gap-3 text-lg">{{ $report->monthLabel() }} <x-status :status="$report->status" /></p>
         </div>
         <div class="flex flex-wrap gap-3">
+            <a href="{{ route('reports.pdf', $report) }}" class="btn btn-quiet">Unduh PDF</a>
             @can('update', $report)
                 <a href="{{ route('reports.edit', $report) }}" class="btn btn-primary">Ubah</a>
                 <x-delete-report :$report />
