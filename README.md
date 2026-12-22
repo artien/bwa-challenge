@@ -2,6 +2,8 @@
 
 Aplikasi web untuk mencatat dan memantau laporan sewa bulanan Griya Bintaro, Kos Margonda, dan Apartemen BSD. Dibuat dengan Laravel 13 untuk Teduh Properti Challenge dari BuildWithAngga. Klien dan semua datanya fiktif.
 
+**Aplikasi:** https://teduh-properti.vercel.app
+
 ![Dashboard ringkasan Desember 2026](docs/dashboard.png)
 
 ## Akun demo
