@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><title>PRD Teduh Properti Rental Report</title>
+<style>
+@page{size:A4;margin:18mm 17mm 18mm}
+body{font:10.2pt/1.5 "Hanken Grotesk","Liberation Sans",Arial,sans-serif;color:#17332e;margin:0}
+h1{font-size:25pt;line-height:1.12;margin:0 0 4mm}
+h2{font-size:14.5pt;margin:8mm 0 2.5mm;break-after:avoid}
+h3{font-size:11pt;margin:5mm 0 1mm;break-after:avoid}
+p{margin:0 0 2.5mm}ul,ol{margin:0 0 3mm;padding-left:5.5mm}li{margin-bottom:1mm}
+table{width:100%;border-collapse:collapse;margin:0 0 4mm;font-size:9.3pt}
+th{text-align:left;background:#e3ece6;font-weight:700}th,td{padding:1.8mm 2.2mm;border:.25mm solid #b9cbc1;vertical-align:top}
+tr{break-inside:avoid}.story{break-inside:avoid;margin-bottom:4mm}.story ul{list-style:none;padding:0}
+.story li{padding-left:15mm;text-indent:-15mm}.id{display:inline-block;width:15mm;text-indent:0;font-weight:700;color:#1f6b57}
+.meta td:first-child,.nw{white-space:nowrap}.meta td:first-child{width:34mm;font-weight:700}
+</style></head><body>
+<h1>PRD: Teduh Properti Rental Report</h1>
+<p>Aplikasi web untuk mencatat dan memantau laporan sewa bulanan tiga properti di satu tempat.</p>
+<table class="meta">
+<tr><td>Klien</td><td>Teduh Properti (klien fiktif, BuildWithAngga Challenge)</td></tr>
+<tr><td>Penyusun</td><td>Artien</td></tr>
+<tr><td>Versi</td><td>1.0, 22 Desember 2026</td></tr>
+<tr><td>Target rilis</td><td>29 Desember 2026 (batas pengumpulan 30 Desember 2026)</td></tr>
+<tr><td>Sumber</td><td>Project brief yang disetujui klien, chat manajer operasional, dan ketentuan challenge</td></tr>
+</table>
+
+<h2>1. Masalah dan tujuan bisnis</h2>
+<p>Setiap akhir bulan, admin menanyakan unit terisi dan pembayaran sewa ke penjaga tiap properti lewat WhatsApp, lalu merekapnya di Excel. Proses ini menghabiskan sekitar 16 jam per bulan. Data yang tersebar membuat tunggakan sering terlambat diketahui, padahal pemilik properti meminta laporan rapi tiap bulan.</p>
+<table>
+<tr><th>Tujuan</th><th>Sekarang</th><th>Target</th><th>Cara mengukur</th></tr>
+<tr><td>Waktu reporting manual turun</td><td>± 16 jam per bulan</td><td>≤ 4 jam per bulan</td><td>Admin mencatat jam kerja reporting (tanya penjaga, input, cek, kirim) selama satu siklus akhir bulan. Diukur 3 bulan setelah aplikasi dipakai.</td></tr>
+<tr><td>Tunggakan setiap properti terlihat di satu tempat</td><td>Tersebar di chat dan Excel</td><td>3 dari 3 properti punya laporan tiap bulan</td><td>Dashboard menampilkan jumlah properti yang sudah melapor dan tunggakan masing-masing. Dicek tiap akhir bulan.</td></tr>
+</table>
+
+<h2>2. Pengguna</h2>
+<table>
+<tr><th>Peran</th><th>Kebutuhan</th><th>Hak akses</th></tr>
+<tr><td><b>Admin properti</b></td><td>Mencatat laporan tiap properti tanpa merekap ulang di Excel, dan tahu mana yang belum dicek.</td><td>Melihat, menambah, mengubah, dan menghapus semua laporan</td></tr>
+<tr><td><b>Manajer operasional</b></td><td>Memantau sewa diterima, tunggakan, dan hunian semua properti tanpa bertanya ke admin.</td><td>Melihat semua laporan dan dashboard, mengunduh PDF</td></tr>
+<tr><td><b>Pemilik properti</b> (opsional, lihat Q8)</td><td>Menerima laporan bulanan yang rapi untuk propertinya sendiri.</td><td>Hanya melihat laporan final properti miliknya</td></tr>
+</table>
+<p>Properti yang dikelola: Griya Bintaro (20 unit), Kos Margonda (36 kamar), dan Apartemen BSD (16 unit). Total 72 unit.</p>
+
+<h2>3. User story dan acceptance criteria</h2>
+<p>Prioritas P0 wajib ada saat rilis. P1 adalah nilai tambah dari ketentuan challenge, dikerjakan setelah semua P0 selesai.</p>
+
+<div class="story"><h3>US-01 Login (P0)</h3>
+<p>Sebagai staf Teduh Properti, saya ingin masuk dengan akun saya, agar data sewa tidak bisa dibuka orang luar.</p><ul>
+<li><span class="id">AC-01.1</span>Jika tamu membuka <b>/dashboard</b> atau halaman laporan mana pun, tamu diarahkan ke halaman login.</li>
+<li><span class="id">AC-01.2</span>Jika email dan password benar, pengguna masuk ke dashboard.</li>
+<li><span class="id">AC-01.3</span>Jika email atau password salah, login ditolak dengan satu pesan yang tidak menyebut bagian mana yang salah.</li>
+<li><span class="id">AC-01.4</span>Setelah 5 kali gagal dalam satu menit, percobaan berikutnya ditahan sementara.</li>
+<li><span class="id">AC-01.5</span>Setelah logout, dashboard tidak bisa dibuka lagi tanpa login. Tidak ada halaman pendaftaran.</li></ul></div>
+
+<div class="story"><h3>US-02 Mencatat laporan bulanan (P0)</h3>
+<p>Sebagai admin properti, saya ingin mencatat unit terisi, sewa diterima, dan tunggakan per properti per bulan, agar data tidak lagi tersebar di chat dan banyak file.</p><ul>
+<li><span class="id">AC-02.1</span>Laporan yang valid tersimpan dan halaman detailnya terbuka dengan pesan berhasil.</li>
+<li><span class="id">AC-02.2</span>Properti dan bulan wajib diisi. Bulan tidak boleh melewati bulan berjalan.</li>
+<li><span class="id">AC-02.3</span>Laporan ditolak jika unit terisi lebih banyak dari total unit properti yang dipilih.</li>
+<li><span class="id">AC-02.4</span>Unit terisi, sewa diterima, dan tunggakan harus bilangan bulat dan tidak boleh negatif.</li>
+<li><span class="id">AC-02.5</span>Laporan kedua untuk properti dan bulan yang sama ditolak.</li>
+<li><span class="id">AC-02.6</span>Jika ada isian yang ditolak, pesan muncul di dekat kolomnya dan isian lain tidak hilang.</li></ul></div>
+
+<div class="story"><h3>US-03 Melihat, mengubah, dan menghapus laporan (P0)</h3>
+<p>Sebagai admin properti, saya ingin membuka kembali laporan dan memperbaikinya, agar angka yang salah bisa segera dibetulkan.</p><ul>
+<li><span class="id">AC-03.1</span>Daftar laporan menampilkan properti, bulan, hunian, sewa diterima, tunggakan, dan status, dari bulan terbaru.</li>
+<li><span class="id">AC-03.2</span>Halaman detail juga menampilkan catatan, pencatat, dan waktu terakhir diubah.</li>
+<li><span class="id">AC-03.3</span>Perubahan memakai aturan validasi yang sama dengan US-02.</li>
+<li><span class="id">AC-03.4</span>Laporan baru terhapus setelah admin mengonfirmasi. Jika dibatalkan, laporan tetap ada.</li>
+<li><span class="id">AC-03.5</span>Manajer tidak bisa menambah, mengubah, atau menghapus laporan, termasuk lewat URL langsung.</li></ul></div>
+
+<div class="story"><h3>US-04 Status draft dan final (P0)</h3>
+<p>Sebagai admin properti, saya ingin menandai laporan sebagai draft atau final, agar tim tahu laporan mana yang sudah dicek.</p><ul>
+<li><span class="id">AC-04.1</span>Status hanya bisa berisi draft atau final. Nilai lain ditolak di backend.</li>
+<li><span class="id">AC-04.2</span>Laporan baru berstatus draft kecuali admin memilih final.</li>
+<li><span class="id">AC-04.3</span>Status terlihat di daftar, detail, dan dashboard.</li></ul></div>
+
+<div class="story"><h3>US-05 Dashboard ringkasan (P0)</h3>
+<p>Sebagai manajer operasional, saya ingin melihat ringkasan semua properti dalam satu bulan, agar tunggakan segera diketahui.</p><ul>
+<li><span class="id">AC-05.1</span>Dashboard menampilkan total sewa diterima, total tunggakan, tingkat hunian, dan jumlah laporan draft untuk bulan yang dipilih.</li>
+<li><span class="id">AC-05.2</span>Tingkat hunian = jumlah unit terisi ÷ jumlah total unit dari properti yang sudah melapor, dibulatkan ke persen terdekat.</li>
+<li><span class="id">AC-05.3</span>Ringkasan per properti memuat hunian, sewa diterima, tunggakan, dan status.</li>
+<li><span class="id">AC-05.4</span>Properti yang belum melapor tetap muncul dengan keterangan belum ada laporan.</li>
+<li><span class="id">AC-05.5</span>Dashboard terbuka pada bulan terbaru yang punya laporan. Jika belum ada data sama sekali, halaman tetap terbuka tanpa error.</li></ul></div>
+
+<div class="story"><h3>US-06 Filter laporan (P1)</h3>
+<p>Sebagai manajer operasional, saya ingin menyaring laporan, agar cepat menemukan laporan tertentu.</p><ul>
+<li><span class="id">AC-06.1</span>Daftar bisa disaring menurut properti, bulan, dan status, sendiri-sendiri atau bersamaan.</li>
+<li><span class="id">AC-06.2</span>Jika tidak ada hasil, halaman menjelaskannya dan menyediakan cara menghapus filter.</li></ul></div>
+
+<div class="story"><h3>US-07 Laporan PDF (P1)</h3>
+<p>Sebagai admin properti, saya ingin mengunduh laporan bulanan sebagai PDF, agar bisa langsung dikirim ke pemilik properti.</p><ul>
+<li><span class="id">AC-07.1</span>Satu PDF berisi satu properti untuk satu bulan, dengan angka yang sama seperti halaman detail.</li>
+<li><span class="id">AC-07.2</span>PDF dari laporan draft diberi keterangan jelas bahwa angkanya belum final.</li></ul></div>
+
+<div class="story"><h3>US-08 Akun baca untuk pemilik (P1)</h3>
+<p>Sebagai pemilik properti, saya ingin melihat laporan properti saya, agar tidak perlu meminta rekap ke admin.</p><ul>
+<li><span class="id">AC-08.1</span>Pemilik hanya melihat laporan final dari propertinya sendiri di daftar dan dashboard.</li>
+<li><span class="id">AC-08.2</span>Membuka laporan atau PDF properti lain lewat URL langsung ditolak (403).</li>
+<li><span class="id">AC-08.3</span>Pemilik tidak bisa menambah, mengubah, atau menghapus laporan.</li></ul></div>
+
+<h2>4. Di luar scope fase awal</h2>
+<table>
+<tr><th>Tidak dikerjakan</th><th>Alasan</th></tr>
+<tr><td>Pembayaran online oleh penyewa</td><td>Fase berikutnya menurut brief. Butuh payment gateway dan data per penyewa.</td></tr>
+<tr><td>Portal pemilik properti</td><td>Fase berikutnya menurut brief. US-08 hanya akun baca, tanpa pendaftaran mandiri, pesan, atau notifikasi.</td></tr>
+<tr><td>Pengingat tagihan otomatis</td><td>Fase berikutnya menurut brief. Butuh data jatuh tempo tiap penyewa.</td></tr>
+<tr><td>Data per penyewa atau per kamar</td><td>Brief meminta angka per properti, bukan per orang.</td></tr>
+<tr><td>Input oleh penjaga properti</td><td>Brief menyebut data fase awal diinput oleh admin.</td></tr>
+<tr><td>Kelola properti dan akun lewat aplikasi</td><td>Hanya ada 3 properti. Data awal dimasukkan lewat seeder.</td></tr>
+</table>
+
+<h2>5. Pertanyaan terbuka dan asumsi</h2>
+<p>Asumsi di bawah dipakai untuk membangun fase awal. Jika jawaban klien berbeda, bagian terkait disesuaikan.</p>
+<table>
+<tr><th>No</th><th>Pertanyaan untuk klien</th><th>Asumsi yang dipakai</th></tr>
+<tr><td>Q1</td><td>Kalau penyewa baru membayar sebagian, sisanya dicatat sebagai tunggakan?</td><td>Ya. Yang sudah dibayar masuk sewa diterima, sisanya masuk tunggakan.</td></tr>
+<tr><td>Q2</td><td>Apakah tunggakan mencakup sisa bulan sebelumnya?</td><td>Ya. Tunggakan adalah posisi yang belum dibayar pada akhir bulan itu. Karena itu dashboard memakai satu bulan dan tidak menjumlahkan tunggakan antarbulan.</td></tr>
+<tr><td>Q3</td><td>Bolehkah satu properti punya dua laporan untuk bulan yang sama?</td><td>Tidak. Perbaikan dilakukan dengan mengubah laporan yang ada.</td></tr>
+<tr><td>Q4</td><td>Siapa yang boleh mengubah status menjadi final?</td><td>Admin, setelah mencocokkan angka dengan penjaga. Manajer hanya memantau.</td></tr>
+<tr><td>Q5</td><td>Apakah laporan final masih boleh diubah atau dihapus?</td><td>Boleh oleh admin. Waktu perubahan terakhir tampil di halaman detail.</td></tr>
+<tr><td>Q6</td><td>Apakah angka draft ikut dihitung di dashboard?</td><td>Ya, supaya tunggakan cepat terlihat. Jumlah draft ditampilkan sebagai penanda bahwa angka bisa berubah.</td></tr>
+<tr><td>Q7</td><td>Unit yang sudah dipesan tetapi belum dihuni dihitung terisi?</td><td>Tidak. Terisi berarti unit punya penyewa aktif pada akhir bulan.</td></tr>
+<tr><td>Q8</td><td>Brief menyebut hanya staf yang punya akun. Bolehkah pemilik diberi akun baca?</td><td>Boleh jika akunnya dibuat oleh Teduh Properti dan hanya bisa membaca laporan final miliknya. Tanpa persetujuan klien, akun ini cukup tidak dibuat.</td></tr>
+<tr><td>Q9</td><td>Apakah total unit properti bisa berubah?</td><td>Tidak selama fase awal. Hunian memakai total unit yang berlaku saat ini.</td></tr>
+</table>
+
+<h2>6. Kebutuhan teknis dan keamanan</h2>
+<ul>
+<li>Laravel versi stabil terbaru (13), database PostgreSQL di server, SQLite untuk instalasi lokal.</li>
+<li>Validasi dan hak akses diperiksa di backend, bukan hanya dengan menyembunyikan tombol.</li>
+<li>Nilai uang disimpan sebagai rupiah bulat. Properti dan bulan dikunci unik di database.</li>
+<li>Tampilan bisa dipakai di ponsel dan laptop.</li>
+<li>File .env dan kredensial server tidak masuk repository. Hanya data contoh yang dipakai.</li>
+</ul>
+
+<h2>7. Rencana rilis</h2>
+<table>
+<tr><th>Sprint</th><th>Tanggal</th><th>Sprint goal</th></tr>
+<tr><td>Sprint 1</td><td class="nw">22–25 Des 2026</td><td>Admin bisa login, lalu mencatat, mengubah, dan menghapus laporan ketiga properti dengan validasi yang benar.</td></tr>
+<tr><td>Sprint 2</td><td class="nw">26–29 Des 2026</td><td>Manajer bisa melihat ringkasan semua properti lewat link publik, dan laporan bisa dikirim ke pemilik sebagai PDF.</td></tr>
+<tr><td>Cadangan</td><td class="nw">30 Des 2026</td><td>Pemeriksaan akhir dan pengumpulan.</td></tr>
+</table>
+<p><b>Definition of done:</b> fitur sudah diuji, memenuhi acceptance criteria di dokumen ini, dan statusnya diperbarui di Google Sheet.</p>
+</body></html>
