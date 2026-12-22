@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -21,5 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        // Dua kiriman bersamaan bisa sama-sama lolos validasi; indeks unik di database yang menahannya.
+        $exceptions->render(fn (UniqueConstraintViolationException $e) => back()->withInput()->withErrors([
+            'period_month' => 'Properti ini sudah punya laporan untuk bulan tersebut. Ubah laporan yang ada.',
+        ]));
     })->create();
