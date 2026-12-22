@@ -1,0 +1,118 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/hanken-grotesk';
+
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --font-sans: 'Hanken Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+
+    /* Teduh: hijau di bawah naungan pohon, dan jendela yang lampunya menyala. */
+    --color-ink: #12332d;
+    --color-soft: #4c665e;
+    --color-shade: #1c4a40;
+    --color-shade-deep: #123a32;
+    --color-ground: #edf3f0;
+    --color-line: #cbd9d2;
+    --color-lamp: #f5c24a;
+    --color-lamp-pale: #fdf0cd;
+    --color-brick: #ab3526;
+    --color-brick-pale: #fbe8e4;
+    --color-leaf-pale: #d9ebe1;
+}
+
+@layer base {
+    body {
+        @apply bg-ground font-sans text-ink antialiased;
+        font-variant-numeric: tabular-nums;
+    }
+
+    h1 {
+        @apply text-3xl font-bold tracking-tight text-balance;
+    }
+
+    :focus-visible {
+        outline: 3px solid var(--color-lamp);
+        outline-offset: 2px;
+        box-shadow: 0 0 0 2px var(--color-ink);
+    }
+
+    button,
+    select {
+        cursor: pointer;
+    }
+}
+
+@layer components {
+    .btn {
+        @apply inline-flex min-h-11 items-center justify-center rounded-md px-4 font-semibold whitespace-nowrap;
+    }
+    .btn-primary {
+        @apply bg-shade text-white hover:bg-shade-deep;
+    }
+    .btn-quiet {
+        @apply border border-line bg-white hover:border-shade;
+    }
+    .btn-danger {
+        @apply bg-brick text-white hover:brightness-90;
+    }
+
+    .link {
+        @apply font-semibold underline decoration-line decoration-2 underline-offset-4 hover:decoration-shade;
+    }
+
+    .field {
+        @apply block min-h-11 w-full rounded-md border border-[#8fa79c] bg-white px-3 py-2;
+    }
+    .field[aria-invalid='true'] {
+        @apply border-2 border-brick;
+    }
+
+    .panel {
+        @apply rounded-lg border border-line bg-white;
+    }
+
+    /* Tabel yang berubah jadi daftar bertumpuk di layar kecil. */
+    .table-stack {
+        @apply w-full text-left;
+    }
+    .table-stack thead {
+        @apply sr-only md:not-sr-only md:table-header-group;
+    }
+    .table-stack th {
+        @apply px-5 py-3 text-sm font-semibold text-soft;
+    }
+    .table-stack tbody tr {
+        @apply block border-t border-line px-5 py-4 first:border-t-0 md:table-row md:p-0 md:first:border-t;
+    }
+    .table-stack td {
+        @apply flex items-center justify-between gap-4 py-1.5 md:table-cell md:px-5 md:py-4 md:align-middle;
+    }
+    .table-stack td[data-label]::before {
+        content: attr(data-label);
+        @apply text-sm text-soft md:hidden;
+    }
+
+    /* Satu jendela mewakili satu unit; jendela menyala berarti unit terisi. */
+    .facade {
+        @apply inline-grid shrink-0 gap-[3px] rounded-t-[3px] border-b-2 border-shade bg-shade-deep p-[5px];
+    }
+    .facade i {
+        @apply h-2.5 w-2 rounded-[1px] bg-[#3f6b60];
+    }
+    .facade i.lit {
+        @apply bg-lamp;
+    }
+    .facade-lg {
+        @apply gap-2 rounded-t-md border-0 bg-[#0d2c26] p-4;
+    }
+    .facade-lg i {
+        @apply h-7 w-5 rounded-xs bg-[#24574b];
+    }
+}
+
+dialog {
+    margin: auto;
+}
+dialog::backdrop {
+    background: rgb(18 51 45 / 0.6);
+}
