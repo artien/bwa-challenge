@@ -6,10 +6,37 @@
         @endcan
     </div>
 
+    <form method="get" data-auto-submit class="mt-6 grid gap-3 sm:flex sm:flex-wrap sm:items-end">
+        @foreach ([
+            'property' => ['Properti', 'Semua properti', $properties],
+            'month' => ['Bulan', 'Semua bulan', $months],
+            'status' => ['Status', 'Semua status', ['draft' => 'Draft', 'final' => 'Final']],
+        ] as $name => [$label, $all, $options])
+            <div>
+                <label for="filter-{{ $name }}" class="mb-1 block text-sm font-semibold">{{ $label }}</label>
+                <select id="filter-{{ $name }}" name="{{ $name }}" class="field sm:w-48">
+                    <option value="">{{ $all }}</option>
+                    @foreach ($options as $value => $text)
+                        <option value="{{ $value }}" @selected($filters->get($name) === (string) $value)>{{ $text }}</option>
+                    @endforeach
+                </select>
+            </div>
+        @endforeach
+        <noscript><button class="btn btn-quiet">Terapkan</button></noscript>
+        @if ($filters->isNotEmpty())
+            <a href="{{ route('reports.index') }}" class="link inline-flex min-h-11 items-center">Hapus filter</a>
+        @endif
+    </form>
+
     @if ($reports->isEmpty())
         <div class="panel mt-6 px-6 py-12 text-center">
-            <p class="text-lg font-semibold">Belum ada laporan</p>
-            <p class="mt-1 text-soft">Laporan yang dicatat akan muncul di sini.</p>
+            @if ($filters->isNotEmpty())
+                <p class="text-lg font-semibold">Tidak ada laporan yang cocok dengan filter ini</p>
+                <p class="mt-1 text-soft">Pilih bulan atau properti lain, atau <a class="link" href="{{ route('reports.index') }}">hapus filter</a>.</p>
+            @else
+                <p class="text-lg font-semibold">Belum ada laporan</p>
+                <p class="mt-1 text-soft">Laporan yang dicatat akan muncul di sini.</p>
+            @endif
         </div>
     @else
         <div class="panel mt-6 overflow-hidden">

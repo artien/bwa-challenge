@@ -8,6 +8,7 @@ use App\Models\Property;
 use App\Models\RentReport;
 use App\Support\Format;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -19,14 +20,33 @@ class RentReportController extends Controller
     {
         Gate::authorize('viewAny', RentReport::class);
 
+        $user = $request->user();
+
+        // Hanya nilai teks yang dipakai; ?month[]=x dan sejenisnya diabaikan.
+        $filters = collect($request->only(['property', 'month', 'status']))
+            ->filter(fn (mixed $value) => is_string($value) && $value !== '');
+
         $reports = RentReport::query()
-            ->visibleTo($request->user())
+            ->visibleTo($user)
+            ->when($filters->get('property'), fn (Builder $query, string $id) => $query->where('property_id', (int) $id))
+            ->when($filters->get('month'), fn (Builder $query, string $month) => $query->where('period_month', $month))
+            ->when(ReportStatus::tryFrom($filters->get('status', '')), fn (Builder $query, ReportStatus $status) => $query->where('status', $status))
             ->with('property')
             ->orderByDesc('period_month')
             ->orderBy('property_id')
-            ->paginate(12);
+            ->paginate(12)
+            ->withQueryString();
 
-        return view('reports.index', ['reports' => $reports]);
+        return view('reports.index', [
+            'reports' => $reports,
+            'filters' => $filters,
+            'properties' => Property::query()->visibleTo($user)->orderBy('id')->pluck('name', 'id'),
+            'months' => RentReport::query()->visibleTo($user)
+                ->distinct()
+                ->orderByDesc('period_month')
+                ->pluck('period_month')
+                ->mapWithKeys(fn (string $month) => [$month => Format::month($month)]),
+        ]);
     }
 
     public function create(Request $request): View

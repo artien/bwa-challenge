@@ -42,7 +42,7 @@
                 <dt class="text-soft">Laporan draft</dt>
                 <dd class="mt-1 text-3xl font-bold tracking-tight">{{ $draftCount }}</dd>
                 @if ($draftCount > 0)
-                    <dd class="mt-1 text-sm text-soft">Angka masih bisa berubah</dd>
+                    <dd class="mt-1 text-sm"><a class="link" href="{{ route('reports.index', ['month' => $month, 'status' => 'draft']) }}">Lihat yang masih draft</a></dd>
                 @endif
             </div>
         </dl>

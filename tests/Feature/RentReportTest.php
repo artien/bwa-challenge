@@ -202,4 +202,23 @@ class RentReportTest extends TestCase
 
         $this->assertModelExists($report);
     }
+
+    public function test_daftar_bisa_disaring(): void // AC-06.1, AC-06.2
+    {
+        $other = Property::factory()->create();
+        $match = RentReport::factory()->for($this->property)->draft()->create(['period_month' => '2026-12']);
+        RentReport::factory()->for($this->property)->create(['period_month' => '2026-11']);
+        RentReport::factory()->for($other)->create(['period_month' => '2026-12']);
+        $this->actingAs($this->admin);
+
+        $ids = fn (string $query) => $this->get("/reports?$query")->assertOk()->viewData('reports')->pluck('id')->all();
+
+        $this->assertCount(2, $ids("property={$this->property->id}"));
+        $this->assertCount(2, $ids('month=2026-12'));
+        $this->assertSame([$match->id], $ids('status=draft'));
+        $this->assertSame([$match->id], $ids("property={$this->property->id}&month=2026-12&status=draft"));
+        $this->assertCount(3, $ids('month[]=2026-12&status=ngawur'));
+
+        $this->get('/reports?month=2020-01')->assertSee('Tidak ada laporan yang cocok')->assertSee('hapus filter');
+    }
 }
