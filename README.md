@@ -25,7 +25,7 @@ Password semua akun: `teduh-demo`
 - Unduh laporan bulanan sebagai PDF
 - Hak akses per peran yang diperiksa di backend
 
-Aturan bisnis dan asumsinya ada di [PRD](docs/prd-teduh-properti.pdf).
+Aturan bisnis dan asumsinya ada di [PRD](docs/prd-teduh-properti.pdf). Versi ringkas bergambar: [PRD visual](docs/prd-visual.pdf). Struktur tabel: [ERD](docs/erd.png).
 
 ## Install di komputer sendiri
 
